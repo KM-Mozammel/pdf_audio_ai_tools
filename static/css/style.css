@@ -1,0 +1,46 @@
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0f0f0f;
+    color: white;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+}
+
+.box {
+    padding: 20px;
+    background: #1e1e1e;
+    border-radius: 12px;
+}
+
+button {
+    padding: 10px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+pre {
+    white-space: pre-wrap;
+    background: black;
+    padding: 10px;
+    border-radius: 8px;
+    overflow: auto;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+#timeline {
+    margin-top: 10px;
+    padding: 10px;
+    background: #000;
+    border-radius: 10px;
+}

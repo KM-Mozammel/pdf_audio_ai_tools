@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Audio + PDF Intelligence Pipeline</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="box">
+        <h2>📄 PDF → AI Text Extraction</h2>
+        <input type="file" id="pdfFile">
+        <button onclick="uploadPDF()">Extract PDF</button>
+        <pre id="pdfOutput"></pre>
+    </div>
+
+    <div class="box">
+        <h2>🎧 Audio Intelligence Engine</h2>
+        <input type="file" id="audioFile">
+        <button onclick="uploadAudio()">Analyze Audio</button>
+
+        <div class="grid">
+            <pre id="audioOutput"></pre>
+            <pre id="beatOutput"></pre>
+            <pre id="energyOutput"></pre>
+            <pre id="waveformOutput"></pre>
+        </div>
+    </div>
+
+    <div class="box">
+        <h2>🧠 AI Text Alignment Engine</h2>
+        <button onclick="alignText()">Run Alignment</button>
+
+        <pre id="alignOutput"></pre>
+
+        <div id="timeline"></div>
+    </div>
+
+</div>
+
+<script src="/static/js/pdf.js"></script>
+<script src="/static/js/audio.js"></script>
+<script src="/static/js/align.js"></script>
+
+</body>
+</html>
