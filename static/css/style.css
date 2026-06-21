@@ -1,8 +1,8 @@
 body {
     margin: 0;
-    font-family: Arial;
-    background: #0f0f0f;
-    color: white;
+    font-family: Inter, Arial, sans-serif;
+    background: #080808;
+    color: #f4f4f4;
 }
 
 .container {

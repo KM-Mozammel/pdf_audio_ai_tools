@@ -1,6 +1,7 @@
 from flask import Blueprint, request, jsonify
 import os
 from services.music_analysis_service import MusicAnalysisService
+from services.music_generation_service import MusicGenerationService
 
 audio_bp = Blueprint("audio_bp", __name__)
 service = MusicAnalysisService()

@@ -16,11 +16,14 @@
         <pre id="pdfOutput"></pre>
     </div>
 
-    <div class="box">
+    <div class="box split">
         <h2>🎧 Audio Intelligence Engine</h2>
-        <input type="file" id="audioFile">
-        <button onclick="uploadAudio()">Analyze Audio</button>
-
+        <div class="field-row">
+            <input type="file" id="audioFile" accept="audio/*">
+            <button onclick="uploadAudio()">Analyze Audio</button>
+            <button onclick="togglePlayback()" id="playPauseButton">Play</button>
+        </div>
+        <div class="audio-status" id="audioStatus">Ready for audio upload.</div>
         <div class="grid">
             <pre id="audioOutput"></pre>
             <pre id="beatOutput"></pre>
@@ -29,20 +32,41 @@
         </div>
     </div>
 
-    <div class="box">
-        <h2>🧠 AI Text Alignment Engine</h2>
-        <button onclick="alignText()">Run Alignment</button>
+    <div class="box daw-box">
+        <h2>🎛️ DAW Transport + Waveform</h2>
+        <div class="transport">
+            <div class="transport-controls">
+                <button onclick="togglePlayback()" id="transportPlay">Play / Pause</button>
+                <span id="transportTime">00:00 / 00:00</span>
+            </div>
+            <div class="progress-bar">
+                <div id="transportProgress" class="progress-fill"></div>
+            </div>
+        </div>
+        <canvas id="waveformCanvas" width="1200" height="220"></canvas>
+        <div id="wordTimeline" class="word-timeline"></div>
+    </div>
 
+    <div class="box split">
+        <h2>🧠 Lyrics & Beat Sync</h2>
+        <textarea id="lyricsInput" placeholder="Paste lyrics or text here..."></textarea>
+        <div class="field-row">
+            <button onclick="syncLyrics()">Align Lyrics to Beats</button>
+            <button onclick="clearTimeline()">Clear Timeline</button>
+        </div>
         <pre id="alignOutput"></pre>
+    </div>
 
-        <div id="timeline"></div>
+    <div class="box">
+        <h2>🎶 Auto Music Generation</h2>
+        <textarea id="promptInput" placeholder="Enter a short music prompt... e.g. dreamy piano pattern"></textarea>
+        <button onclick="generateMusic()">Generate Music</button>
+        <pre id="generationOutput"></pre>
     </div>
 
 </div>
 
-<script src="/static/js/pdf.js"></script>
-<script src="/static/js/audio.js"></script>
-<script src="/static/js/align.js"></script>
+<script src="/static/js/main.js"></script>
 
 </body>
 </html>
