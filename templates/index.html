@@ -1,48 +1,323 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>AI Audio + PDF Intelligence Pipeline</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Audio DAW & Vocal Alignment System</title>
+    <!-- Google Fonts for premium look -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
-
 <body>
 
-<div class="container">
-
-    <div class="box">
-        <h2>📄 PDF → AI Text Extraction</h2>
-        <input type="file" id="pdfFile">
-        <button onclick="uploadPDF()">Extract PDF</button>
-        <pre id="pdfOutput"></pre>
-    </div>
-
-    <div class="box">
-        <h2>🎧 Audio Intelligence Engine</h2>
-        <input type="file" id="audioFile">
-        <button onclick="uploadAudio()">Analyze Audio</button>
-
-        <div class="grid">
-            <pre id="audioOutput"></pre>
-            <pre id="beatOutput"></pre>
-            <pre id="energyOutput"></pre>
-            <pre id="waveformOutput"></pre>
+<div class="daw-app">
+    <!-- 1. Upper Transport / Control Bar -->
+    <header class="transport-bar">
+        <div class="logo">
+            <span class="logo-icon">🎹</span>
+            <h1>FL-Studio AI <span class="badge">PRO</span></h1>
         </div>
+        
+        <div class="transport-controls">
+            <button id="playBtn" class="btn-play">▶ Play</button>
+            <button id="stopBtn" class="btn-stop">⏹ Stop</button>
+            <button id="metronomeBtn" class="btn-metronome">⏰ Metronome</button>
+        </div>
+
+        <div class="tempo-display">
+            <span class="lcd-label">TEMPO</span>
+            <input type="number" id="bpmInput" min="50" max="220" value="120">
+            <span id="bpmValue" class="lcd-value">120 BPM</span>
+        </div>
+
+        <div class="time-display">
+            <span class="lcd-label">PLAYHEAD POSITION</span>
+            <span id="timeDisplay" class="lcd-mono">00:00.000</span>
+        </div>
+
+        <div class="master-control">
+            <span class="slider-label">MASTER VOL</span>
+            <input type="range" id="masterVol" min="0" max="1" step="0.05" value="0.8">
+        </div>
+    </header>
+
+    <!-- 2. Main DAW Workspace -->
+    <div class="workspace-grid">
+        
+        <!-- Left Sidebar: AI Generators & Inputs -->
+        <aside class="sidebar-panel">
+            <!-- Music Prompt Section -->
+            <div class="panel-section">
+                <h3>🤖 Text → Music AI Generator</h3>
+                <p class="section-desc">Type a style/mood to program the step sequencer and piano roll.</p>
+                <div class="input-group">
+                    <textarea id="musicPrompt" placeholder="e.g., chill lo-fi beat with slow piano chords in A minor, 80 bpm"></textarea>
+                    <button id="generateMusicBtn" class="btn-primary">⚡ Generate AI Tracks</button>
+                </div>
+                <div class="status-box">
+                    <span id="aiStatus" class="status-idle">Idle</span>
+                    <div id="aiScaleDisplay" class="scale-label"></div>
+                </div>
+            </div>
+
+            <!-- PDF Lyrics Extractor -->
+            <div class="panel-section">
+                <h3>📄 PDF Extractor & Vocals</h3>
+                <div class="file-uploader">
+                    <input type="file" id="pdfFile" accept=".pdf">
+                    <button onclick="uploadPDF()" class="btn-secondary">Extract PDF Lyrics</button>
+                </div>
+                <div class="status-box">
+                    <span id="pdfStatus" class="status-idle">No PDF loaded</span>
+                </div>
+
+                <div class="file-uploader" style="margin-top: 15px;">
+                    <input type="file" id="audioFile" accept="audio/*">
+                    <button onclick="uploadAudio()" class="btn-secondary">Load Audio Vocal</button>
+                </div>
+                <div class="status-box">
+                    <span id="audioStatus" class="status-idle">No Audio loaded</span>
+                    <div id="audioTempoDisplay" class="tempo-label"></div>
+                </div>
+            </div>
+
+            <!-- Alignment controls -->
+            <div class="panel-section">
+                <h3>🧠 AI Vocal Caption Alignment</h3>
+                <textarea id="lyricsTextarea" placeholder="Lyrics or text to align with audio beats..."></textarea>
+                <button onclick="alignText()" class="btn-primary" style="margin-top: 8px; width: 100%;">Sync Word Timestamps</button>
+                <div class="status-box">
+                    <span id="alignStatus" class="status-idle">Not aligned</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center Workspace: Playlist, Sequencer, Piano Roll -->
+        <main class="center-workspace">
+            
+            <!-- A. Multitrack Playlist Timeline -->
+            <section class="playlist-card">
+                <div class="card-header">
+                    <h4>🎛 Playlist (Multitrack Tracks)</h4>
+                </div>
+                <div class="playlist-grid-container">
+                    <div class="playlist-timeline">
+                        <div id="playlistPlayhead" class="playhead-line"></div>
+                        
+                        <!-- Audio Vocal Track -->
+                        <div class="playlist-track">
+                            <div class="track-info">
+                                <span class="track-num">TRK 1</span>
+                                <span class="track-name">Vocal Audio</span>
+                            </div>
+                            <div class="track-timeline-content">
+                                <canvas id="playlistWaveformCanvas"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Drum Pattern Track -->
+                        <div class="playlist-track">
+                            <div class="track-info">
+                                <span class="track-num">TRK 2</span>
+                                <span class="track-name">Drum Beat</span>
+                            </div>
+                            <div class="track-timeline-content block-pattern">
+                                <div class="timeline-block drums-block">16-Step Pattern</div>
+                            </div>
+                        </div>
+
+                        <!-- Bassline Track -->
+                        <div class="playlist-track">
+                            <div class="track-info">
+                                <span class="track-num">TRK 3</span>
+                                <span class="track-name">Synth Bass</span>
+                            </div>
+                            <div class="track-timeline-content block-pattern">
+                                <div class="timeline-block bass-block">MIDI Sub Bass</div>
+                            </div>
+                        </div>
+
+                        <!-- Chords Track -->
+                        <div class="playlist-track">
+                            <div class="track-info">
+                                <span class="track-num">TRK 4</span>
+                                <span class="track-name">Chord Synth</span>
+                            </div>
+                            <div class="track-timeline-content block-pattern">
+                                <div class="timeline-block chords-block">Polysynth Pad</div>
+                            </div>
+                        </div>
+
+                        <!-- Lead Melody Track -->
+                        <div class="playlist-track">
+                            <div class="track-info">
+                                <span class="track-num">TRK 5</span>
+                                <span class="track-name">Lead Synth</span>
+                            </div>
+                            <div class="track-timeline-content block-pattern">
+                                <div class="timeline-block lead-block">Arp Saw Lead</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- B. Step Sequencer & Piano Roll Row -->
+            <div class="sequencer-piano-split">
+                <!-- Step Sequencer (Drums) -->
+                <div class="sequencer-card">
+                    <div class="card-header">
+                        <h4>🥁 Drum Step Sequencer</h4>
+                    </div>
+                    <div id="stepSequencerContainer" class="sequencer-body">
+                        <!-- Instantiated by JS -->
+                    </div>
+                </div>
+
+                <!-- Piano Roll (Melody Note Grids) -->
+                <div class="piano-roll-card">
+                    <div class="card-header">
+                        <h4>🎹 Piano Roll Note Editor</h4>
+                        <div class="roll-tabs">
+                            <button class="roll-tab active" data-track="lead">Lead Synth</button>
+                            <button class="roll-tab" data-track="bass">Bassline</button>
+                            <button class="roll-tab" data-track="chords">Chords Pad</button>
+                        </div>
+                    </div>
+                    <div class="piano-roll-container">
+                        <div id="pianoKeys" class="piano-keys">
+                            <!-- Instantiated by JS -->
+                        </div>
+                        <div id="pianoGrid" class="piano-grid">
+                            <!-- Instantiated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Visualizer Sidebar: Canvas & Bouncing Words -->
+        <aside class="right-panel">
+            <div class="panel-section visualizer-box">
+                <div class="card-header" style="padding: 0 0 10px 0;">
+                    <h3>📊 Real-time Visualizer</h3>
+                    <div class="vis-modes">
+                        <button class="vis-mode-btn active" data-mode="circular">Circle</button>
+                        <button class="vis-mode-btn" data-mode="spectrum">FFT Bars</button>
+                        <button class="vis-mode-btn" data-mode="particle">Waves</button>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="visualizerCanvas"></canvas>
+                </div>
+            </div>
+
+            <!-- TikTok caption box -->
+            <div class="panel-section tiktok-caption-card">
+                <h3>💬 AI Vocal Auto-Caption</h3>
+                <p class="section-desc">Word-for-word bouncing caption sync (TikTok style)</p>
+                <div id="tiktokCaptionOverlay" class="tiktok-caption-body">
+                    <span class="tiktok-word idle">... upload audio and align ...</span>
+                </div>
+            </div>
+        </aside>
     </div>
 
-    <div class="box">
-        <h2>🧠 AI Text Alignment Engine</h2>
-        <button onclick="alignText()">Run Alignment</button>
+    <!-- 3. Bottom Mixer & FX Rack -->
+    <footer class="mixer-fx-rack">
+        <!-- A. Word Alignment Timeline -->
+        <div class="alignment-timeline-section">
+            <span class="mixer-section-label">📜 WORD ALIGNMENT TIMELINE (Click words to seek)</span>
+            <div id="lyricsTimelineContainer" class="scrolling-timeline">
+                <div class="timeline-empty-message">No text aligned. Enter text and click "Sync Word Timestamps" to populate.</div>
+            </div>
+        </div>
 
-        <pre id="alignOutput"></pre>
+        <div class="mixer-grid">
+            <!-- Channel strip 1 -->
+            <div class="mixer-channel">
+                <div class="fader-track">
+                    <input type="range" id="drumsVol" class="fader" orient="vertical" min="0" max="1.2" step="0.05" value="0.8">
+                </div>
+                <div class="vu-meter"><div class="vu-bar"></div></div>
+                <span class="mixer-label">DRUMS</span>
+            </div>
 
-        <div id="timeline"></div>
-    </div>
+            <!-- Channel strip 2 -->
+            <div class="mixer-channel">
+                <div class="fader-track">
+                    <input type="range" id="bassVol" class="fader" orient="vertical" min="0" max="1.2" step="0.05" value="0.85">
+                </div>
+                <div class="vu-meter"><div class="vu-bar"></div></div>
+                <span class="mixer-label">BASS</span>
+            </div>
 
+            <!-- Channel strip 3 -->
+            <div class="mixer-channel">
+                <div class="fader-track">
+                    <input type="range" id="chordsVol" class="fader" orient="vertical" min="0" max="1.2" step="0.05" value="0.7">
+                </div>
+                <div class="vu-meter"><div class="vu-bar"></div></div>
+                <span class="mixer-label">CHORDS</span>
+            </div>
+
+            <!-- Channel strip 4 -->
+            <div class="mixer-channel">
+                <div class="fader-track">
+                    <input type="range" id="synthVol" class="fader" orient="vertical" min="0" max="1.2" step="0.05" value="0.8">
+                </div>
+                <div class="vu-meter"><div class="vu-bar"></div></div>
+                <span class="mixer-label">SYNTHS</span>
+            </div>
+
+            <!-- Channel strip 5 -->
+            <div class="mixer-channel">
+                <div class="fader-track">
+                    <input type="range" id="audioVol" class="fader" orient="vertical" min="0" max="1.2" step="0.05" value="0.9">
+                </div>
+                <div class="vu-meter"><div class="vu-bar"></div></div>
+                <span class="mixer-label">VOCALS</span>
+            </div>
+
+            <!-- Divider -->
+            <div class="mixer-divider"></div>
+
+            <!-- FX Rack -->
+            <div class="fx-rack-panel">
+                <span class="fx-title">🎚 MASTER STUDIO FX RACK</span>
+                <div class="fx-sliders">
+                    <div class="fx-slider-group">
+                        <label for="reverbWet">Reverb Space</label>
+                        <input type="range" id="reverbWet" min="0" max="0.8" step="0.05" value="0.25">
+                    </div>
+                    <div class="fx-slider-group">
+                        <label for="delayWet">Echo Delay</label>
+                        <input type="range" id="delayWet" min="0" max="0.8" step="0.05" value="0.15">
+                    </div>
+                    <div class="fx-slider-group">
+                        <label for="filterCutoff">Biquad Lowpass</label>
+                        <input type="range" id="filterCutoff" min="0.1" max="1.0" step="0.01" value="1.0">
+                        <span id="filterCutoffVal" class="fx-value">20000 Hz</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
 </div>
 
+<!-- Load scripts in order -->
+<script src="/static/js/daw_engine.js"></script>
+<script src="/static/js/daw_ui.js"></script>
 <script src="/static/js/pdf.js"></script>
 <script src="/static/js/audio.js"></script>
 <script src="/static/js/align.js"></script>
-
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // Initialize the DAW logic
+        window.dawEngine = new DAWEngine();
+        window.dawUI = new DAWUI(window.dawEngine);
+        window.dawUI.init();
+    });
+</script>
 </body>
 </html>

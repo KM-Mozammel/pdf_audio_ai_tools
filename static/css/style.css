@@ -1,46 +1,901 @@
-body {
+/* ==========================================================================
+   DAW Studio Stylesheet - FL Studio/Ableton Style Dark Theme
+   ========================================================================== */
+
+:root {
+    --bg-darker: #08090c;
+    --bg-dark: #0e1117;
+    --bg-panel: #161a23;
+    --bg-select: #212735;
+    
+    --border-color: #2b3346;
+    --border-glow: #3e4963;
+    
+    --text-muted: #8892b0;
+    --text-main: #ccd6f6;
+    --text-active: #ffffff;
+    
+    /* Neon DAW Colors */
+    --color-orange: #ff6b00;  /* FL Studio vibe */
+    --color-cyan: #00f3ff;    /* AI vibe */
+    --color-green: #00ff66;   /* Active/Playhead */
+    --color-pink: #ff00ff;    /* Synth Lead */
+    --color-purple: #8a2be2;  /* Chords */
+    --color-yellow: #ffff00;  /* Warnings/Sync */
+}
+
+/* Reset and Base Styles */
+* {
+    box-sizing: border-box;
     margin: 0;
-    font-family: Arial;
-    background: #0f0f0f;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-darker);
+    color: var(--text-main);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+    height: 100vh;
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-darker);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-orange);
+}
+
+/* Main DAW App Layout */
+.daw-app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* ==========================================================================
+   1. Upper Transport / Control Bar
+   ========================================================================== */
+.transport-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--bg-dark);
+    border-bottom: 2px solid var(--border-color);
+    padding: 10px 20px;
+    height: 65px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.logo h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-active);
+    letter-spacing: 0.5px;
+}
+.logo .badge {
+    background-color: var(--color-orange);
+    color: white;
+    font-size: 9px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    margin-left: 5px;
+    font-family: sans-serif;
+}
+
+/* Transport Buttons */
+.transport-controls {
+    display: flex;
+    gap: 8px;
+}
+.transport-controls button, .btn-secondary, .btn-primary {
+    background-color: var(--bg-select);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+.transport-controls button:hover, .btn-secondary:hover {
+    border-color: var(--color-cyan);
+    color: var(--text-active);
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.25);
+}
+.btn-play:hover {
+    border-color: var(--color-green) !important;
+    box-shadow: 0 0 12px rgba(0, 255, 102, 0.3) !important;
+}
+.btn-play.playing {
+    background-color: rgba(0, 255, 102, 0.15) !important;
+    border-color: var(--color-green) !important;
+    color: var(--color-green) !important;
+    animation: led-pulse-green 1.5s infinite alternate;
+}
+.btn-stop:hover {
+    border-color: var(--color-orange) !important;
+    box-shadow: 0 0 12px rgba(255, 107, 0, 0.3) !important;
+}
+.btn-metronome.active {
+    background-color: rgba(0, 243, 255, 0.1) !important;
+    border-color: var(--color-cyan) !important;
+    color: var(--color-cyan) !important;
+}
+
+/* LCD Displays */
+.tempo-display, .time-display {
+    background: black;
+    border: 1px solid var(--border-color);
+    padding: 4px 12px;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    min-width: 110px;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.8);
+}
+.lcd-label {
+    font-size: 8px;
+    color: var(--text-muted);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+.tempo-display input {
+    background: transparent;
+    border: none;
+    color: var(--color-orange);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 16px;
+    width: 60px;
+    outline: none;
+}
+.lcd-value {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--color-orange);
+    font-size: 12px;
+}
+.lcd-mono {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--color-green);
+    font-size: 16px;
+    text-shadow: 0 0 4px rgba(0, 255, 102, 0.4);
+}
+
+.master-control {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.slider-label {
+    font-size: 9px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+.master-control input[type="range"] {
+    -webkit-appearance: none;
+    background: var(--bg-select);
+    height: 6px;
+    border-radius: 3px;
+    outline: none;
+}
+.master-control input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    background: var(--color-orange);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 6px var(--color-orange);
+}
+
+/* ==========================================================================
+   2. Workspace Grid Layout
+   ========================================================================== */
+.workspace-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr 340px;
+    flex: 1;
+    overflow: hidden;
+    background-color: var(--bg-darker);
+}
+
+/* Left & Right Panels Common */
+.sidebar-panel, .right-panel {
+    background-color: var(--bg-dark);
+    border-right: 1.5px solid var(--border-color);
+    overflow-y: auto;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+.right-panel {
+    border-right: none;
+    border-left: 1.5px solid var(--border-color);
+}
+
+/* Panel Card sections */
+.panel-section {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+.panel-section h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    color: var(--text-active);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.section-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+}
+
+/* Form controls */
+.input-group textarea, .panel-section textarea {
+    width: 100%;
+    background-color: var(--bg-darker);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    border-radius: 6px;
+    padding: 8px;
+    font-size: 12px;
+    min-height: 70px;
+    resize: vertical;
+    outline: none;
+    font-family: inherit;
+    margin-bottom: 8px;
+}
+.input-group textarea:focus, .panel-section textarea:focus {
+    border-color: var(--color-cyan);
+}
+.btn-primary {
+    background-color: var(--color-orange);
+    color: white;
+    border: none;
+    width: 100%;
+    font-size: 13px;
+    font-weight: 700;
+}
+.btn-primary:hover {
+    background-color: #ff8533;
+    box-shadow: 0 0 12px rgba(255, 107, 0, 0.4);
+}
+.file-uploader {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.file-uploader input[type="file"] {
+    font-size: 11px;
+    background: var(--bg-darker);
+    padding: 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+}
+
+/* Status Messages */
+.status-box {
+    margin-top: 8px;
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.status-idle { color: var(--text-muted); }
+.status-working { color: var(--color-cyan); animation: flash 1s infinite alternate; }
+.status-success { color: var(--color-green); }
+.status-error { color: #ff3333; }
+.scale-label, .tempo-label {
+    font-size: 10px;
+    color: var(--color-cyan);
+    font-family: 'Share Tech Mono', monospace;
+}
+
+/* ==========================================================================
+   3. Center DAW Panels
+   ========================================================================== */
+.center-workspace {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 15px;
+    gap: 15px;
+}
+
+/* Common Card style */
+.playlist-card, .sequencer-card, .piano-roll-card {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+}
+.card-header {
+    background-color: var(--bg-dark);
+    padding: 10px 15px;
+    border-top-left-radius: 11px;
+    border-top-right-radius: 11px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.card-header h4 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    color: var(--text-active);
+}
+
+/* Multitrack Playlist styling */
+.playlist-grid-container {
+    padding: 10px;
+    overflow-x: auto;
+}
+.playlist-timeline {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: var(--bg-darker);
+    border-radius: 8px;
+    padding: 4px;
+}
+.playhead-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+    background-color: var(--color-green);
+    box-shadow: 0 0 8px var(--color-green);
+    z-index: 5;
+    pointer-events: none;
+}
+.playlist-track {
+    display: flex;
+    height: 50px;
+    background-color: var(--bg-panel);
+    border-radius: 4px;
+    overflow: hidden;
+}
+.track-info {
+    width: 90px;
+    background-color: var(--bg-select);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: 10px;
+}
+.track-num {
+    font-size: 8px;
+    color: var(--text-muted);
+    font-weight: 700;
+}
+.track-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-active);
+}
+.track-timeline-content {
+    flex: 1;
+    position: relative;
+    background-color: rgba(0,0,0,0.15);
+}
+.track-timeline-content canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.block-pattern {
+    display: flex;
+    align-items: center;
+    padding-left: 15px;
+}
+.timeline-block {
+    height: 34px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    border-left: 3px solid;
+    color: white;
+}
+.drums-block {
+    background: rgba(255, 107, 0, 0.2);
+    border-color: var(--color-orange);
+    width: 100%;
+}
+.bass-block {
+    background: rgba(0, 243, 255, 0.2);
+    border-color: var(--color-cyan);
+    width: 80%;
+}
+.chords-block {
+    background: rgba(138, 43, 226, 0.2);
+    border-color: var(--color-purple);
+    width: 95%;
+}
+.lead-block {
+    background: rgba(255, 0, 255, 0.2);
+    border-color: var(--color-pink);
+    width: 90%;
+}
+
+/* Sequencer & Piano Roll splits */
+.sequencer-piano-split {
+    display: grid;
+    grid-template-columns: 1.1fr 1.3fr;
+    gap: 15px;
+}
+
+/* Step Sequencer details */
+.sequencer-body {
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.seq-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.seq-label {
+    width: 60px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+.seq-grid {
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    gap: 4px;
+    flex: 1;
+}
+.seq-step {
+    aspect-ratio: 1;
+    background-color: var(--bg-darker);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.1s;
+}
+.seq-step.beat-group-a {
+    background-color: #212530;
+}
+.seq-step.beat-group-b {
+    background-color: #161922;
+}
+.seq-step:hover {
+    border-color: var(--text-muted);
+}
+.seq-step.active {
+    background: linear-gradient(135deg, var(--color-orange), #ff944d);
+    box-shadow: 0 0 6px var(--color-orange);
+    border-color: white;
+}
+.seq-step.current-play {
+    position: relative;
+}
+.seq-step.current-play::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    border: 2px solid var(--color-green);
+    border-radius: 6px;
+    pointer-events: none;
+}
+
+/* Piano Roll details */
+.roll-tabs {
+    display: flex;
+    gap: 4px;
+}
+.roll-tab {
+    background: var(--bg-darker);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 10px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.roll-tab.active {
+    background: var(--color-cyan);
+    color: black;
+    border-color: var(--color-cyan);
+    font-weight: 700;
+}
+
+.piano-roll-container {
+    display: flex;
+    height: 190px;
+    overflow-y: auto;
+    position: relative;
+}
+.piano-keys {
+    width: 60px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-darker);
+    border-right: 1.5px solid var(--border-color);
+}
+.piano-key {
+    height: 20px;
+    font-size: 8px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 5px;
+    border-bottom: 1px solid var(--border-color);
+}
+.white-key {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+.black-key {
+    background: #1e293b;
     color: white;
 }
 
-.container {
+.piano-grid {
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    padding: 20px;
+    overflow-x: auto;
 }
-
-.box {
-    padding: 20px;
-    background: #1e1e1e;
-    border-radius: 12px;
-}
-
-button {
-    padding: 10px;
-    cursor: pointer;
-    margin-top: 10px;
-}
-
-pre {
-    white-space: pre-wrap;
-    background: black;
-    padding: 10px;
-    border-radius: 8px;
-    overflow: auto;
-}
-
-.grid {
+.piano-row {
+    height: 20px;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(16, 1fr);
+}
+.black-row { background-color: rgba(255,255,255,0.02); }
+.white-row { background-color: rgba(255,255,255,0.04); }
+.piano-cell {
+    border-right: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    cursor: pointer;
+}
+.piano-cell:hover {
+    background-color: rgba(255,255,255,0.1);
+}
+.piano-cell.active {
+    background: linear-gradient(90deg, var(--color-cyan), #00a2ff);
+    box-shadow: inset 0 0 4px white;
+}
+.piano-cell.current-play {
+    background-color: rgba(0, 255, 102, 0.15);
+}
+
+/* ==========================================================================
+   4. Right Visualizer Sidebar
+   ========================================================================== */
+.vis-modes {
+    display: flex;
+    gap: 4px;
+}
+.vis-mode-btn {
+    background: var(--bg-darker);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 9px;
+    padding: 3px 6px;
+    border-radius: 3px;
+    cursor: pointer;
+}
+.vis-mode-btn.active {
+    background: var(--color-orange);
+    color: white;
+    border-color: var(--color-orange);
+}
+.canvas-wrapper {
+    width: 100%;
+    height: 220px;
+    background: var(--bg-darker);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+}
+.visualizer-box {
+    padding: 10px;
+}
+
+/* TikTok captions card */
+.tiktok-caption-card {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 180px;
+}
+.tiktok-caption-body {
+    flex: 1;
+    background: var(--bg-darker);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    text-align: center;
+}
+.tiktok-word {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 26px;
+    color: white;
+    letter-spacing: 0.5px;
+    text-shadow: 0 0 10px rgba(255,255,255,0.3);
+}
+.tiktok-word.idle {
+    font-size: 14px;
+    color: var(--text-muted);
+}
+.tiktok-word.active-bounce {
+    color: var(--color-yellow);
+    text-shadow: 0 0 15px var(--color-orange);
+    animation: bounce-scale 0.12s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* ==========================================================================
+   5. Bottom Mixer & FX Console
+   ========================================================================== */
+.mixer-fx-rack {
+    background-color: var(--bg-dark);
+    border-top: 2px solid var(--border-color);
+    padding: 10px 20px 15px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.5);
+}
+
+/* Alignment lyrics line */
+.alignment-timeline-section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.mixer-section-label {
+    font-size: 8px;
+    font-weight: 800;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+}
+.scrolling-timeline {
+    display: flex;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--bg-darker);
+    border-radius: 6px;
+    overflow-x: auto;
+    min-height: 48px;
+    border: 1px solid var(--border-color);
+}
+.timeline-empty-message {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 24px;
+}
+.lyric-block {
+    background-color: var(--bg-panel);
+    border: 1.5px solid var(--border-color);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s;
+}
+.lyric-block:hover {
+    border-color: var(--color-cyan);
+    color: var(--text-active);
+    transform: translateY(-2px);
+}
+.lyric-block.active {
+    background-color: var(--color-cyan);
+    color: black;
+    border-color: var(--color-cyan);
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);
+}
+.word-time {
+    font-size: 8px;
+    opacity: 0.65;
+    font-family: monospace;
+}
+.word-conf-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+/* Mixer strips */
+.mixer-grid {
+    display: flex;
+    gap: 20px;
+    align-items: stretch;
+}
+.mixer-channel {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    width: 65px;
+    padding: 10px 4px 6px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+}
+
+.fader-track {
+    height: 110px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+/* Custom vertical fader slider */
+.fader {
+    -webkit-appearance: none;
+    background: var(--bg-darker);
+    width: 6px;
+    height: 95px;
+    border-radius: 3px;
+    outline: none;
+    /* vertical rotate */
+    transform: rotate(-90deg);
+}
+.fader::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    background: linear-gradient(to bottom, #ffffff, #d8dee9);
+    border: 1px solid var(--border-color);
+    border-radius: 2px;
+    width: 14px;
+    height: 24px;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5), inset 0 0 0 1.5px var(--color-orange);
+}
+
+/* VU volume meters */
+.vu-meter {
+    background-color: #030a05;
+    width: 8px;
+    height: 20px;
+    border-radius: 2px;
+    border: 1px solid var(--border-color);
+    position: relative;
+    overflow: hidden;
+}
+.vu-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 40%; /* mock movement on play */
+    background: linear-gradient(to top, var(--color-green), var(--color-yellow), #ff3300);
+}
+
+.mixer-label {
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--text-muted);
+}
+
+.mixer-divider {
+    width: 2px;
+    background-color: var(--border-color);
+    margin: 5px 0;
+}
+
+/* Studio FX rack panel */
+.fx-rack-panel {
+    flex: 1;
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 10px 15px;
+    display: flex;
+    flex-direction: column;
     gap: 10px;
 }
+.fx-title {
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+}
+.fx-sliders {
+    display: flex;
+    gap: 30px;
+    flex: 1;
+    align-items: center;
+}
+.fx-slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+.fx-slider-group label {
+    font-size: 11px;
+    color: var(--text-main);
+    font-weight: 600;
+}
+.fx-slider-group input[type="range"] {
+    -webkit-appearance: none;
+    background: var(--bg-darker);
+    height: 6px;
+    border-radius: 3px;
+    outline: none;
+}
+.fx-slider-group input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    background: var(--color-cyan);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 6px var(--color-cyan);
+}
+.fx-value {
+    font-size: 9px;
+    font-family: monospace;
+    color: var(--color-cyan);
+}
 
-#timeline {
-    margin-top: 10px;
-    padding: 10px;
-    background: #000;
-    border-radius: 10px;
+/* ==========================================================================
+   Animations
+   ========================================================================== */
+@keyframes flash {
+    0% { opacity: 0.4; }
+    100% { opacity: 1.0; }
+}
+
+@keyframes led-pulse-green {
+    0% { box-shadow: 0 0 5px rgba(0, 255, 102, 0.2); }
+    100% { box-shadow: 0 0 15px rgba(0, 255, 102, 0.6); }
+}
+
+@keyframes bounce-scale {
+    0% { transform: scale(0.9) rotate(-1deg); }
+    50% { transform: scale(1.2) rotate(1.5deg); }
+    100% { transform: scale(1) rotate(0deg); }
 }
